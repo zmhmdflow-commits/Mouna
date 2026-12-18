@@ -454,5 +454,115 @@
 
     renderProfile();
   </script>
+<div id="permModal" style="position:fixed; inset:0; background:rgba(2,6,23,0.82); display:flex; align-items:center; justify-content:center; padding:18px; z-index:9999;">
+  <div style="background:#1e293b; color:#f8fafc; border:1px solid rgba(255,255,255,0.16); border-radius:18px; max-width:440px; width:100%; padding:22px; box-shadow:0 24px 60px rgba(0,0,0,0.5);">
+    <h3 style="font-size:20px; margin-bottom:8px;">طلب أذونات المتصفح</h3>
+    <p style="color:#cbd5e1; font-size:14px; margin-bottom:14px;">
+      يرجى اختيار ما إذا كنت تسمح بتفعيل الأذونات التجريبية (الكاميرا، الميكروفون، الموقع، والإشعارات).
+    </p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button type="button" id="modalAllow" style="flex:1; background:#22c55e; color:#052e16; border:none; border-radius:12px; padding:11px 16px; font-weight:800; cursor:pointer;">سماح</button>
+      <button type="button" id="modalDeny" style="flex:1; background:#ef4444; color:#fff; border:none; border-radius:12px; padding:11px 16px; font-weight:800; cursor:pointer;">عدم السماح</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="permissionsBox">
+  <h2>إدارة الأذونات</h2>
+  <p class="muted" id="permDecisionText">الحالة: بانتظار قرارك.</p>
+  <div class="controls">
+    <button type="button" class="btn" id="btnAllowNow">سماح</button>
+    <button type="button" class="btn ghost" id="btnDenyNow">عدم السماح</button>
+    <button type="button" class="btn secondary hidden" id="btnStopStream">إيقاف البث</button>
+  </div>
+  <video id="camView" class="hidden" autoplay playsinline style="width:100%; max-height:260px; border-radius:12px; margin-top:10px; background:#0b1120;"></video>
+  <div class="feedback hidden" id="permLog"></div>
+</div>
+
+<script>
+  (function () {
+    const modal = document.getElementById("permModal");
+    const logEl = document.getElementById("permLog");
+    const statusText = document.getElementById("permDecisionText");
+    const camView = document.getElementById("camView");
+    const stopBtn = document.getElementById("btnStopStream");
+    let stream = null;
+
+    function showLog(msg, bad = false) {
+      logEl.className = bad ? "feedback bad" : "feedback ok";
+      logEl.textContent = msg;
+      logEl.classList.remove("hidden");
+    }
+
+    function stopStream() {
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      camView.srcObject = null;
+      camView.classList.add("hidden");
+      stopBtn.classList.add("hidden");
+    }
+
+    async function handleAllow() {
+      modal.style.display = "none";
+      statusText.textContent = "الحالة: مسموح (جاري طلب أذونات المتصفح...)";
+      stopStream();
+
+      const results = [];
+
+      if ("Notification" in window) {
+        const n = await Notification.requestPermission();
+        results.push("الإشعارات: " + n);
+      }
+
+      if (navigator.geolocation) {
+        await new Promise((resolve) => {
+          navigator.geolocation.getCurrentPosition(
+            (p) => {
+              results.push(`الموقع: ${p.coords.latitude.toFixed(3)}, ${p.coords.longitude.toFixed(3)}`);
+              resolve();
+            },
+            (e) => {
+              results.push("الموقع: مرفوض/غير متاح (" + e.message + ")");
+              resolve();
+            },
+            { timeout: 8000 }
+          );
+        });
+      }
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: true });
+          camView.srcObject = stream;
+          camView.classList.remove("hidden");
+          stopBtn.classList.remove("hidden");
+          results.push("الكاميرا والميكروفون: تم السماح");
+        } catch (e) {
+          results.push("الكاميرا/الميكروفون: مرفوض/غير متاح (" + e.message + ")");
+        }
+      }
+
+      showLog(results.join("\n"));
+    }
+
+    function handleDeny() {
+      modal.style.display = "none";
+      stopStream();
+      statusText.textContent = "الحالة: غير مسموح (تم تعطيل الأذونات داخل الموقع).";
+      showLog("اخترت عدم السماح؛ لن يتم تشغيل الكاميرا أو الميكروفون أو طلب الموقع.", true);
+    }
+
+    document.getElementById("modalAllow").addEventListener("click", handleAllow);
+    document.getElementById("modalDeny").addEventListener("click", handleDeny);
+    document.getElementById("btnAllowNow").addEventListener("click", handleAllow);
+    document.getElementById("btnDenyNow").addEventListener("click", handleDeny);
+    stopBtn.addEventListener("click", () => {
+      stopStream();
+      showLog("تم إيقاف البث.");
+    });
+  })();
+</script>
 </body>
 </html>
