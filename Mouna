@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نص «الكرين» — محمد المختار ولد أباه</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --box: #0f172a;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0b1120, #1e293b);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      padding: 18px;
+      line-height: 1.8;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      margin-bottom: 16px;
+    }
+    .tag {
+      display: inline-block;
+      background: rgba(56,189,248,0.16);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 25px; margin-bottom: 8px; }
+    h2 { font-size: 20px; margin-bottom: 10px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .welcome-box, .poem-box, .note-box {
+      background: var(--box);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 12px 0;
+      white-space: pre-line;
+    }
+    .welcome-box { border-right: 4px solid var(--accent); }
+    .poem-box { border: 1px solid rgba(56,189,248,0.3); font-size: 17px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+    .chip {
+      background: var(--box);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn {
+      background: var(--ok);
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn.secondary { background: var(--accent); color: #0b1120; }
+    .btn.ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hidden { display: none; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      background: var(--box);
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 9px 16px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+    .verse-block {
+      background: var(--box);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .verse-title { color: var(--accent); font-weight: 800; margin-bottom: 8px; }
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .word-card {
+      background: #131c31;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+    }
+    .word-head { font-weight: 800; color: var(--accent); font-size: 16px; margin-bottom: 4px; }
+    .opts { display: grid; gap: 10px; margin: 14px 0; }
+    .opt {
+      text-align: right;
+      background: var(--box);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .opt.ok { border-color: var(--ok); background: rgba(34,197,94,0.16); }
+    .opt.bad { border-color: var(--bad); background: rgba(239,68,68,0.16); }
+    .feedback {
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 12px 0;
+      background: var(--box);
+      border-right: 4px solid var(--accent);
+      white-space: pre-line;
+    }
+    .feedback.ok { border-right-color: var(--ok); }
+    .feedback.bad { border-right-color: var(--bad); }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .bar { height: 8px; background: var(--box); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .bar > div { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease; }
+    .vocab-list { display: grid; gap: 8px; margin-top: 10px; }
+    .vocab-row {
+      background: var(--box);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <span class="tag">الدرس الرابع • الكرين لمحمد المختار ولد أباه</span>
+      <h1 id="heroTitle">أهلاً بكِ يا منى 👋</h1>
+      <div class="controls">
+        <button type="button" class="chip active" id="btnMuna">للمتدربة: منى</button>
+        <button type="button" class="chip" id="btnMohamed">للمتدرب: محمد</button>
+      </div>
+      <div class="welcome-box" id="welcomeBox"></div>
+      <p class="muted">الدكتور محمد المختار ولد أباه (1924–2023م): كاتب وأديب وشاعر موريتاني، ولد في بتلميت، وحصل على دكتوراه الدولة من جامعة السربون سنة 1975م.</p>
+
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="overview">النص والرصيد اللغوي</button>
+        <button type="button" class="tab" data-tab="parsing">الإعراب الكامل</button>
+        <button type="button" class="tab" data-tab="quiz">التدريب التفاعلي</button>
+      </div>
+    </section>
+
+    <section id="tab-overview" class="card">
+      <h2>أولاً: النص الشعري</h2>
+      <div class="poem-box">فلما اجتمعنا للكرين عشيةً          ودافع شيب الضاربين شبابَها
+وتاقَتْ لها أيدي الرماةِ ملاوةً         وقد شُدَّ من نحو الفريقين بابُها
+سددْتُ لها بين التدافع ضربةً        بمقلاءَ يحلو في اليدين انجذابُها
+وزدْتُ لها أخرى وأخرى كمثلها         فعزَّ عليهم بعدهن انقلابُها
+فلما رأوا ألا احتيالَ لردِّها            وعُوِّض بالإبعاد منها اقترابُها
+تداعوا غضاباً بانتداب جموعِهم        ولكن غروراً ما يريك انتدابُها
+فلم تغنِهم عيدانُهم وعديدُهم          وأوجهُهم لما تبدّى اكتئابُها</div>
+
+      <h2>ثانياً: تنمية الرصيد اللغوي</h2>
+      <div class="vocab-list" id="vocabBox"></div>
+    </section>
+
+    <section id="tab-parsing" class="card hidden">
+      <h2>الإعراب الكامل للنص (مرجع قراءة وليس تمريناً)</h2>
+      <p class="note-box">ملاحظة: الصورتان المرسلتان تضمنتا النص والرصيد اللغوي والتعريف بالشاعر والأسئلة دون جدول إعراب جاهز؛ فيما يلي إعراب أبيات النص كلمةً بكلمة مع السبب والشرح.</p>
+      <div id="parsingBox"></div>
+    </section>
+
+    <section id="tab-quiz" class="card hidden">
+      <div id="quizIntro">
+        <h2>التدريب التفاعلي</h2>
+        <div class="controls">
+          <button type="button" class="chip active" data-cat="all">الكل</button>
+          <button type="button" class="chip" data-cat="vocab">المفردات</button>
+          <button type="button" class="chip" data-cat="analysis">التحليل</button>
+          <button type="button" class="chip" data-cat="grammar">الإعراب</button>
+        </div>
+        <button type="button" class="btn" id="startBtn">فلنبدأ التدريب</button>
+      </div>
+
+      <div id="quizRun" class="hidden">
+        <div class="topbar">
+          <span id="qCounter"></span>
+          <span id="qCat"></span>
+          <span id="qScore"></span>
+        </div>
+        <div class="bar"><div id="progressFill"></div></div>
+        <h3 id="qText" style="font-size:19px;"></h3>
+        <div class="opts" id="optsBox"></div>
+        <div class="feedback hidden" id="feedbackBox"></div>
+        <div class="controls">
+          <button type="button" class="btn secondary hidden" id="nextBtn">السؤال التالي</button>
+        </div>
+      </div>
+
+      <div id="quizResult" class="hidden">
+        <h3 id="scoreTitle" style="font-size:22px; margin-bottom:10px;"></h3>
+        <div id="summaryBox"></div>
+        <div class="controls">
+          <button type="button" class="btn" id="retryBtn">إعادة التدريب</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script id="custom-welcome-text" type="text/plain">
+هذا الموقع عدلتُه لكم كأنكم تتدربون على الامتحان في نص «الكُرّين» لتستعدّوا بثقة للامتحان.
+  </script>
+
+  <script>
+    const CUSTOM_MSG = document.getElementById("custom-welcome-text").textContent.trim();
+    const PROFILES = {
+      muna: { title: "أهلاً بكِ يا منى 👋", text: "مرحباً بكِ يا منى — " + CUSTOM_MSG },
+      mohamed: { title: "أهلاً بك يا محمد 👋", text: "مرحباً بك يا محمد — " + CUSTOM_MSG }
+    };
+
+    const VOCAB = [
+      ["الكرين", "رياضة تقليدية تُضرب فيها الكرة بالعصا (وفي الكتاب: جمع كرة)."],
+      ["شيب", "جمع أشيب، وهو الذي شاب شعره."],
+      ["تاقت لها", "أسرعت إليها."],
+      ["ملاوة", "برهة من الزمن."],
+      ["سُدّ", "أُغلق."],
+      ["مقلاء", "العيدان التي تُضرب بها الكرة."],
+      ["عزّ", "امتنع."],
+      ["احتيال", "حيلة."],
+      ["انتداب", "استجابة وإسراع."],
+      ["غروراً", "انخداعاً بما لا فائدة منه."],
+      ["وعديدهم", "أعدادهم."],
+      ["تبدّى", "ظهر."],
+      ["اكتئابها", "حزنها."]
+    ];
+
+    const PARSING = [
+      {
+        verse: "البيت 1: فلما اجتمعنا للكرين عشيةً — ودافع شيب الضاربين شبابَها",
+        words: [
+          ["فلما", "الفاء عاطفة؛ لما ظرفية شرطية غير جازمة", "لأنه ربط الجملة بما قبلها وأفاد الشرطية الظرفية.", "ربط وظرف زمان."],
+          ["اجتمعنا", "فعل ماضٍ مبني على السكون، ونا فاعل", "لاتصاله بـ«نا» الدالة على الفاعلين.", "تجمعنا للّعب."],
+          ["للكرين", "جار ومجرور متعلق باجتمعنا", "لأن اللام حرف جر والكرين اسم مجرور.", "ميدان اللعبة/الرياضة التقليدية."],
+          ["عشيةً", "ظرف زمان منصوب وعلامة نصبه الفتحة", "لأنه يدل على وقت المساء.", "آخر النهار."],
+          ["ودافع", "الواو عاطفة؛ دافع فعل ماضٍ مبني على الفتح", "لعدم اتصاله بضمير رفع متحرك.", "قاوم ونافس."],
+          ["شيب", "فاعل مرفوع بالضمة وهو مضاف", "لأنه من قام بالفعل.", "كبار السن."],
+          ["الضاربين", "مضاف إليه مجرور بالياء", "لأنه جمع مذكر سالم.", "اللاعبون الذين يضربون الكرة."],
+          ["شبابَها", "مفعول به منصوب، و«ها» مضاف إليه", "لأنه وقع عليه فعل المدافعة.", "فئة الشباب."]
+        ]
+      },
+      {
+        verse: "البيت 2: وتاقت لها أيدي الرماةِ ملاوةً — وقد شُدَّ من نحو الفريقين بابُها",
+        words: [
+          ["وتاقت", "الواو عاطفة؛ تاقت فعل ماضٍ مبني على الفتح", "واتصلت به تاء التأنيث الساكنة.", "حنّت وأسرعت."],
+          ["لها", "جار ومجرور متعلق بتاقت", "لأن اللام حرف جر والهاء ضمير متصل.", "إلى الكرة."],
+          ["أيدي", "فاعل مرفوع بالضمة المقدرة وهو مضاف", "لأنها من قامت بالتوق.", "أكفّ اللاعبين."],
+          ["الرماةِ", "مضاف إليه مجرور بالكسرة", "لإضافته إلى أيدي.", "الضاربون."],
+          ["ملاوةً", "ظرف زمان / نائب مفعول مطلق منصوب", "لبيان مدة التوق.", "برهة من الزمن."],
+          ["وقد", "الواو حالية؛ قد حرف تحقيق", "لربط الجملة الحالية.", "تأكيد وقوع الفعل."],
+          ["شُدَّ", "فعل ماضٍ مبني للمجهول مبني على الفتح", "لأن الفاعل حُذف وأُنيب المفعول.", "أُغلق بإحكام."],
+          ["بابُها", "نائب فاعل مرفوع بالضمة، و«ها» مضاف إليه", "لأنه حلّ محل الفاعل بعد البناء للمجهول.", "مدخل الميدان."]
+        ]
+      },
+      {
+        verse: "البيت 3–7: خلاصة الإعراب الختامي للنص",
+        words: [
+          ["سددْتُ / وزدْتُ", "فعلان ماضيان مبنيان على السكون، والتاء فاعل", "لاتصالهما بتاء الفاعل المتحركة.", "توجيه الضربات المتتالية."],
+          ["بمقلاءَ", "جار ومجرور (ممنوع من الصرف للسبب المناسب في سياقه)", "لسبقه بالباء.", "العصا/العود المستخدم للضرب."],
+          ["عزَّ / تداعوا", "فعلان ماضيان (عزّ مبني على الفتح، تداعوا على الضم المقدر)", "لأن الثاني جمع واو الجماعة.", "امتناع الرد وتنادُؤ الخصوم."],
+          ["غروراً", "مفعول لأجله منصوب بالفتحة", "لبيان علة الانتداب.", "انخداعاً بلا جدوى."],
+          ["فلم تغنِهم", "الفاء عاطفة؛ لم جازمة؛ تغنِ فعل مضارع مجزوم بحذف حرف العلة", "لأنه معتل الآخر ودخلت عليه لم.", "لم تنفعهم كثرتهم."],
+          ["اكتئابُها", "فاعل مرفوع بالضمة، و«ها» مضاف إليه", "لأنه هو الذي تبدّى (ظهر).", "ظهور الحزن على الوجوه."]
+        ]
+      }
+    ];
+
+    const BANK = [
+      { cat: "vocab", label: "المفردات", q: "ما معنى «ملاوة» في النص؟", opts: ["برهة من الزمن", "عصا اللعب", "حزن شديد"], ans: 0, why: "ورد في الرصيد اللغوي: ملاوة: برهة." },
+      { cat: "vocab", label: "المفردات", q: "ما معنى «تبدّى» و«اكتئابها»؟", opts: ["ظهر — حزنها", "اختفى — فرحها", "أسرع — قوتها"], ans: 0, why: "تبدّى: ظهر، واكتئابها: حزنها." },
+      { cat: "analysis", label: "التحليل", q: "من صاحب نص «الكرين»؟", opts: ["د. محمد المختار ولد أباه", "شاعر جاهلي مجهول", "طـه حسين"], ans: 0, why: "النص للدكتور محمد المختار ولد أباه (1924–2023م)." },
+      { cat: "grammar", label: "الإعراب", q: "لماذا جاءت «اكتئابُها» مرفوعة في «لما تبدّى اكتئابُها»؟", opts: ["لأنها فاعل الفعل تبدّى", "لأنها مفعول به", "لأنها حال"], ans: 0, why: "الحزن هو الذي ظهر، فهي فاعل مرفوع." }
+    ];
+
+    let profile = "muna", cat = "all", queue = [], idx = 0, score = 0, log = [];
+
+    const vocabBox = document.getElementById("vocabBox");
+    VOCAB.forEach(([w, m]) => {
+      const div = document.createElement("div");
+      div.className = "vocab-row";
+      div.textContent = `${w}: ${m}`;
+      vocabBox.appendChild(div);
+    });
+
+    const parsingBox = document.getElementById("parsingBox");
+    PARSING.forEach((block) => {
+      const sec = document.createElement("div");
+      sec.className = "verse-block";
+      const title = document.createElement("div");
+      title.className = "verse-title";
+      title.textContent = block.verse;
+      sec.appendChild(title);
+      const grid = document.createElement("div");
+      grid.className = "word-grid";
+      block.words.forEach(([word, irab, reason, meaning]) => {
+        const card = document.createElement("div");
+        card.className = "word-card";
+        card.innerHTML = `<div class="word-head">${word}</div><div><b>الإعراب:</b> ${irab}</div><div><b>السبب:</b> ${reason}</div><div><b>الشرح:</b> ${meaning}</div>`;
+        grid.appendChild(card);
+      });
+      sec.appendChild(grid);
+      parsingBox.appendChild(sec);
+    });
+
+    function renderProfile() {
+      document.getElementById("heroTitle").textContent = PROFILES[profile].title;
+      document.getElementById("welcomeBox").textContent = PROFILES[profile].text;
+      document.getElementById("btnMuna").classList.toggle("active", profile === "muna");
+      document.getElementById("btnMohamed").classList.toggle("active", profile === "mohamed");
+    }
+    document.getElementById("btnMuna").onclick = () => { profile = "muna"; renderProfile(); };
+    document.getElementById("btnMohamed").onclick = () => { profile = "mohamed"; renderProfile(); };
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.onclick = () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.tab;
+        ["overview", "parsing", "quiz"].forEach((id) => {
+          document.getElementById("tab-" + id).classList.toggle("hidden", id !== target);
+        });
+      };
+    });
+
+    document.querySelectorAll("[data-cat]").forEach((chip) => {
+      chip.onclick = () => {
+        cat = chip.dataset.cat;
+        document.querySelectorAll("[data-cat]").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+      };
+    });
+
+    function startQuiz() {
+      queue = cat === "all" ? [...BANK] : BANK.filter((x) => x.cat === cat);
+      idx = 0; score = 0; log = [];
+      document.getElementById("quizIntro").classList.add("hidden");
+      document.getElementById("quizResult").classList.add("hidden");
+      document.getElementById("quizRun").classList.remove("hidden");
+      renderQ();
+    }
+
+    function renderQ() {
+      const item = queue[idx];
+      document.getElementById("qCounter").textContent = `سؤال ${idx + 1} من ${queue.length}`;
+      document.getElementById("qCat").textContent = item.label;
+      document.getElementById("qScore").textContent = `النتيجة: ${score}`;
+      document.getElementById("progressFill").style.width = `${(idx / queue.length) * 100}%`;
+      document.getElementById("qText").textContent = item.q;
+      const fb = document.getElementById("feedbackBox");
+      fb.className = "feedback hidden"; fb.textContent = "";
+      document.getElementById("nextBtn").classList.add("hidden");
+      const opts = document.getElementById("optsBox");
+      opts.innerHTML = "";
+      item.opts.forEach((t, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "opt"; b.textContent = t;
+        b.onclick = () => choose(i, b);
+        opts.appendChild(b);
+      });
+    }
+
+    function choose(i, el) {
+      const item = queue[idx];
+      const btns = [...document.querySelectorAll("#optsBox .opt")];
+      btns.forEach((b) => (b.disabled = true));
+      const fb = document.getElementById("feedbackBox");
+      const ok = i === item.ans;
+      if (ok) {
+        score += 1; el.classList.add("ok");
+        fb.className = "feedback ok"; fb.textContent = `صحيح.\nالسبب: ${item.why}`;
+      } else {
+        el.classList.add("bad"); btns[item.ans].classList.add("ok");
+        fb.className = "feedback bad"; fb.textContent = `غير صحيح.\nالصحيح: ${item.opts[item.ans]}\nالسبب: ${item.why}`;
+      }
+      document.getElementById("qScore").textContent = `النتيجة: ${score}`;
+      fb.classList.remove("hidden");
+      const next = document.getElementById("nextBtn");
+      next.textContent = idx === queue.length - 1 ? "عرض النتيجة" : "السؤال التالي";
+      next.classList.remove("hidden");
+      log.push({ q: item.q, ok, ans: item.opts[item.ans], why: item.why });
+    }
+
+    document.getElementById("nextBtn").onclick = () => {
+      idx += 1;
+      if (idx < queue.length) renderQ(); else showRes();
+    };
+
+    function showRes() {
+      document.getElementById("quizRun").classList.add("hidden");
+      document.getElementById("quizResult").classList.remove("hidden");
+      const name = profile === "muna" ? "منى" : "محمد";
+      document.getElementById("scoreTitle").textContent = `أحسنت يا ${name}: ${score} من ${queue.length}`;
+      const box = document.getElementById("summaryBox");
+      box.innerHTML = "";
+      log.forEach((x, k) => {
+        const d = document.createElement("div");
+        d.className = "vocab-row";
+        d.textContent = `${k + 1}. ${x.q} — ${x.ok ? "صحيحة" : "خاطئة"} | الصحيح: ${x.ans} (${x.why})`;
+        box.appendChild(d);
+      });
+    }
+
+    document.getElementById("startBtn").onclick = startQuiz;
+    document.getElementById("retryBtn").onclick = () => {
+      document.getElementById("quizResult").classList.add("hidden");
+      document.getElementById("quizIntro").classList.remove("hidden");
+    };
+
+    renderProfile();
+  </script>
+</body>
+</html>
